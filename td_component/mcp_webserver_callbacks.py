@@ -335,6 +335,7 @@ def _onHTTPRequest_impl(webServerDAT, request, response):
             '/api/info':                handle_info,
             '/api/nodes':               handle_get_nodes,
             '/api/node/detail':         handle_get_node_detail,
+            '/api/operator/schema':     handle_operator_schema,
             '/api/node/params':         handle_get_params,
             '/api/node/params/set':     handle_set_params,
             '/api/node/create':         handle_create_node,
@@ -1704,12 +1705,12 @@ def _safe_td_call(target, attr_name, *args, **kwargs):
 
 def _parse_attribute_descriptor(item):
     text = str(item)
-    match = re.match(r"^([^:]+):\s*(\d+)\s*<class '([^']+)'>$", text)
+    match = re.fullmatch(r"([^:]+):\s*(\d+)\s+(?:<class '([^']+)'>|(AttribDataType\.\w+))", text)
     if match:
         return {
             'name': match.group(1),
             'size': int(match.group(2)),
-            'type': match.group(3),
+            'type': match.group(3) or match.group(4),
             'raw': text,
         }
     return {'name': text, 'raw': text}
@@ -1768,6 +1769,12 @@ def _sample_pop_attribute(node, method_name, attr_name, start, count, delayed):
             return {'error': str(exc)}
     except Exception as exc:
         return {'error': str(exc)}
+
+    # Newer builds return an AttribItr. Materialize only the bounded
+    # prefix used by _json_safe_value, including its truncation sentinel.
+    if values is not None and not isinstance(values, (list, tuple)):
+        from itertools import islice
+        values = list(islice(values, 129))
 
     return {
         'attribute': attr_name,
@@ -2527,6 +2534,62 @@ def handle_search_nodes(body):
     search_recursive(root)
 
     return {'query': query, 'search_type': search_type, 'count': len(results), 'nodes': results}
+
+
+def handle_operator_schema(body):
+    """Describe parameter names and styles without creating or cooking an operator."""
+    import ast
+    from pathlib import Path
+
+    path = body.get('path')
+    if path:
+        node = op(path)
+        if node is None:
+            return {'error': f'Node not found: {path}'}
+        return {
+            'source': 'node_parameters', 'build': app.build, 'path': node.path,
+            'op_type': type(node).__name__, 'family': node.family,
+            'parameters': {p.name: p.style for p in node.pars()},
+        }
+
+    import td
+    op_type = body.get('op_type')
+    match = re.fullmatch(r'[A-Za-z][A-Za-z0-9_]*(COMP|TOP|CHOP|SOP|DAT|MAT|POP)', op_type or '')
+    if not match:
+        return {'error': 'Use a canonical operator type such as gridPOP or a node path.'}
+    family = match.group(1)
+    cls = getattr(td, op_type, None)
+    if not isinstance(cls, type) or not issubclass(cls, getattr(td, family)):
+        return {'error': f'{op_type} is not registered in build {app.build}.'}
+
+    # Read only declarations shipped with TD. Project modules and external
+    # Python environments must never be imported to inspect a type.
+    roots = [Path(os.__file__).parent / 'site-packages', Path(app.binFolder) / 'Lib' / 'site-packages']
+    # Some registered classes have an initial capital (e.g. DelaunayPOP).
+    declared = op_type[:-len(family)].lower() + family
+    relative = Path('tdi', 'ops', family.lower() + 's', declared + '.py')
+    for root in roots:
+        source = root / relative
+        if not source.is_file():
+            continue
+        tree = ast.parse(source.read_bytes())
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef) or node.name != declared:
+                continue
+            for collection in node.body:
+                if isinstance(collection, ast.ClassDef) and any(
+                    isinstance(base, ast.Name) and base.id == '_ParCollection' for base in collection.bases
+                ):
+                    parameters = {
+                        field.target.id: field.annotation.id.removeprefix('Par') for field in collection.body
+                        if isinstance(field, ast.AnnAssign) and isinstance(field.target, ast.Name)
+                        and isinstance(field.annotation, ast.Name)
+                    }
+                    return {
+                        'source': 'installed_tdi', 'build': app.build, 'op_type': op_type,
+                        'family': family, 'parameters': parameters,
+                    }
+    return {'error': f'No bundled parameter declarations for {op_type}. Inspect a node path for its live schema.'}
 
 
 def handle_list_families(body):

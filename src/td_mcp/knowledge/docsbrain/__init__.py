@@ -155,6 +155,20 @@ class DocsBrain:
         # silently filtered out.
         self._operator_name_to_op_type: dict[str, str] = {v: k for k, v in self._op_type_map.items()}
 
+        self._supplemental_ops = []
+        if self._fallback_index:
+            indexed = {
+                row[0]
+                for row in self._conn.execute(
+                    "SELECT DISTINCT operator_name FROM chunks WHERE doc_type = 'operator'"
+                )
+            }
+            self._supplemental_ops = [
+                card
+                for card in self._fallback_index.operator_cards()
+                if card.get("display_name") not in indexed
+            ]
+
     def close(self) -> None:
         """Close the underlying SQLite connection.
 
@@ -251,7 +265,38 @@ class DocsBrain:
             logger.warning("FTS5 query failed: %s (query=%r)", exc, fts_query)
             return []
 
-        return [self._normalize_search_row(self._row_to_dict(row)) for row in rows]
+        results = [self._normalize_search_row(self._row_to_dict(row)) for row in rows]
+        filters = card_types or intent_filter
+        if isinstance(filters, str):
+            filters = [filters]
+        if self._supplemental_ops and (not filters or "operator" in filters):
+            # A common family token (e.g. POP) can fill the FTS result limit
+            # even when the requested node is entirely absent from the mirror.
+            terms = re.findall(r"\w+", query.lower())
+            phrase = " " + " ".join(terms) + " "
+            matches = []
+            for card in self._supplemental_ops:
+                if family and card.get("family") != family.upper():
+                    continue
+                op_type = card["op_type"]
+                name = str(card.get("display_name") or "").lower().split()
+                if (
+                    op_type.lower() in terms
+                    or (name and " " + " ".join(name) + " " in phrase)
+                    or (name and terms == name[:-1])
+                ):
+                    matches.append(
+                        {
+                            **card,
+                            "doc_type": "operator",
+                            "operator_name": card.get("display_name"),
+                            "operator_family": card.get("family"),
+                            "content": card.get("summary", ""),
+                        }
+                    )
+            matches.sort(key=lambda card: (-len(card["display_name"]), card["op_type"]))
+            results = [*matches, *results]
+        return results[:limit] if limit >= 0 else results
 
     def _normalize_search_row(self, row: dict) -> dict:
         """Enrich a raw FTS row with CardIndex-compatible keys.
@@ -326,29 +371,25 @@ class DocsBrain:
         if not operator_name:
             return self._fallback_index.get_operator(op_type) if self._fallback_index is not None else None
 
+        # Some operators span dozens of chunks. Keep the text bounded while
+        # reading parameter names from *all* pages (including late sequence blocks).
         cursor = self._conn.execute(
-            """SELECT * FROM chunks
-               WHERE operator_name = ? AND doc_type = 'operator'
-               ORDER BY chunk_id LIMIT 10""",
+            """SELECT operator_family, section_title, substr(content, 1, 500) AS excerpt, parameter_names
+               FROM chunks WHERE operator_name = ? AND doc_type = 'operator' ORDER BY chunk_id""",
             (operator_name,),
         )
         rows = cursor.fetchall()
         if not rows:
             return self._fallback_index.get_operator(op_type) if self._fallback_index is not None else None
 
-        first = dict(rows[0])
-        # Build response matching CardIndex shape
-        summary_chunks = [dict(r) for r in rows]
+        first = rows[0]
         summary = next(
-            (c["content"] for c in summary_chunks if "summary" in c["section_title"].lower()),
-            summary_chunks[0]["content"] if summary_chunks else "",
+            (row["excerpt"] for row in rows if "summary" in row["section_title"].lower()),
+            first["excerpt"],
         )
-
-        # Collect all parameter names
-        all_params = []
-        for chunk in summary_chunks:
-            params = json.loads(chunk.get("parameter_names", "[]"))
-            all_params.extend(p for p in params if p not in all_params)
+        all_params = list(
+            dict.fromkeys(param for row in rows for param in json.loads(row["parameter_names"] or "[]"))
+        )
 
         # Normalize to CardIndex-compatible `key_params` shape (v1.4.5 Fix 3).
         # Before this, tools like `td_get_param_help` that looked up
@@ -360,7 +401,7 @@ class DocsBrain:
 
         result = {
             "op_type": op_type,
-            "family": first.get("operator_family", ""),
+            "family": first["operator_family"],
             "display_name": operator_name,
             "summary": summary[:500],
             "parameters": all_params,
@@ -368,6 +409,17 @@ class DocsBrain:
             "docs_url": f"https://docs.derivative.ca/{operator_name.replace(' ', '_')}",
             "recent_changes": self._changelog.get(operator_name, []),
         }
+        # Retain build information and authoring notes when the optional mirror
+        # indexes the same operator as a reviewed card.
+        reviewed = self._fallback_index.get_operator(op_type) if self._fallback_index else None
+        if reviewed:
+            curated = reviewed.get("key_params", [])
+            documented = {item["name"] for item in curated if isinstance(item, dict) and "name" in item}
+            result = {
+                **reviewed,
+                **result,
+                "key_params": [*curated, *(item for item in key_params if item["name"] not in documented)],
+            }
         return result
 
     def get_palette(self, component_name: str) -> dict | None:
@@ -425,7 +477,9 @@ class DocsBrain:
                 }
             )
 
+        reviewed = self._fallback_index.get_release(build) if self._fallback_index else None
         return {
+            **(reviewed or {}),
             "build": build,
             "date": rows[0]["build_date"] or "",
             "entries": entries,
@@ -436,7 +490,12 @@ class DocsBrain:
         op = self.get_operator(op_type)
         if op is None:
             return {"status": "caution", "reason": f"No data for '{op_type}'."}
-        return {"status": "compatible", "reason": "Operator found in docs corpus."}
+        if self._fallback_index and self._fallback_index.get_operator(op_type):
+            return self._fallback_index.check_compatibility(op_type, current_build)
+        return {
+            "status": "caution",
+            "reason": "Documentation found without a verified build range. Check live availability.",
+        }
 
     # --- New methods ---
 

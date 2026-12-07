@@ -6,6 +6,9 @@
   "docs_url": "https://docs.derivative.ca/Texture_Map_POP",
   "summary": "Creates texture-coordinate attributes such as Tex for POP surfaces, using projection methods including equirectangular, dome/fisheye, projection mapping, and triplanar coordinates.",
   "key_params": [
+    {"name": "outsidenearfaru", "type": "UVW", "note": "2025.33500+ sets the U coordinate outside the camera clipping range."},
+    {"name": "outsidenearfarv", "type": "UVW", "note": "2025.33500+ sets the V coordinate outside the camera clipping range."},
+    {"name": "outsidenearfarw", "type": "UVW", "note": "2025.33500+ sets the W coordinate outside the camera clipping range."},
     {"name": "group", "type": "String", "note": "Primitive group scope"},
     {"name": "transforminput", "type": "Toggle", "note": "Transform existing input texture coordinates"},
     {"name": "inputtexattr", "type": "String", "note": "Input texture-coordinate attribute to transform"},

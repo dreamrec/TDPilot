@@ -13,6 +13,7 @@
     {"name": "delinputattrs", "type": "Toggle", "note": "Output only attributes explicitly produced by the Script POP"}
   ],
   "key_concepts": [
+    "On 2025.33500+, pass bytes from POP.saveByteArray() to scriptPOP.loadByteArray() for a native .pop round trip.",
     "createGeometryStagingData() allocates the CPU-side staging object used to describe geometry.",
     "buildGeometry() allocates output resources and uploads staged points, primitives, vertices, and attributes to the GPU.",
     "cook() builds or processes output whenever the Script POP cooks.",

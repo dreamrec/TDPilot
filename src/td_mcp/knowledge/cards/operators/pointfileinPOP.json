@@ -6,6 +6,13 @@
   "docs_url": "https://docs.derivative.ca/Point_File_In_POP",
   "summary": "Loads 3D point data and point attributes from point-cloud, mesh, floating-point, image, and ASCII table formats into POPs. It maps fields into P, N, Tex, Color, custom attributes, and arrays, with thinning and reranging pages for import cleanup.",
   "key_params": [
+    {"name": "tx", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware X translation."},
+    {"name": "ty", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware Y translation."},
+    {"name": "tz", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware Z translation."},
+    {"name": "rx", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware X rotation."},
+    {"name": "ry", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware Y rotation."},
+    {"name": "rz", "type": "XYZW", "note": "2025.33500+ Gaussian-splat-aware Z rotation."},
+    {"name": "scale", "type": "Float", "note": "2025.33500+ Gaussian-splat-aware uniform scale."},
     {"name": "file", "type": "File", "note": "Point file path"},
     {"name": "reload", "type": "Toggle", "note": "Enable reload controls"},
     {"name": "reloadpulse", "type": "Pulse", "note": "Force reload"},

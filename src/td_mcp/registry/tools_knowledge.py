@@ -134,8 +134,13 @@ async def td_get_operator_doc(
     ctx: Context,
     op_type: str | None = None,
     node_path: str | None = None,
+    include_schema: bool = False,
 ) -> dict[str, Any]:
-    """Get full documentation card for an operator type or a specific node."""
+    """Get operator documentation. Set include_schema for parameter names and styles from the connected TD build.
+
+    Supply a canonical type to inspect bundled declarations before creation, or a node path for current
+    parameters including custom parameters and sequence blocks. Use td_get_params to inspect menu tokens.
+    """
     idx = _tr._get_card_index(ctx)
     resolved_type = op_type
     resolved_family = ""  # only populated when we went via node_path
@@ -154,7 +159,13 @@ async def td_get_operator_doc(
     # DocsBrain keys by canonical type+family ("glslTOP", "renderTOP").
     # When the short-form lookup misses, retry with each known family
     # suffix so users typing `td_get_operator_doc("glsl")` get a real card.
+    from td_mcp.brain.param_semantics import canonical_op_type
+
     card = idx.get_operator(resolved_type)
+    if card is None and (
+        resolved_family or resolved_type.upper().endswith(("TOP", "CHOP", "POP", "SOP", "MAT", "DAT", "COMP"))
+    ):
+        card = idx.get_operator(canonical_op_type(resolved_type, resolved_family))
     if card is None:
         if resolved_family:
             card = idx.get_operator(resolved_type + resolved_family.upper())
@@ -166,15 +177,30 @@ async def td_get_operator_doc(
                     card = candidate
                     break
     svc = _tr._get_services(ctx)
-    if card is None:
-        provenance = Provenance(source="local_card", td_build=svc.td_build)
-        return {"error": f"No card found for {resolved_type}", "provenance": provenance.to_dict()}
     provenance = Provenance(
-        source="local_card", td_build=svc.td_build, last_verified=card.get("last_verified", "")
+        source="local_card", td_build=svc.td_build, last_verified=(card or {}).get("last_verified", "")
     )
-    response: dict[str, Any] = {"card": card, "provenance": provenance.to_dict()}
+    response: dict[str, Any] = {"provenance": provenance.to_dict()}
+    if card:
+        response["card"] = card
+    if include_schema:
+        request = (
+            {"path": node_path}
+            if op_type is None and node_path
+            else {"op_type": (card or {}).get("op_type") or resolved_type}
+        )
+        try:
+            schema = await _tr._get_client(ctx).request("operator/schema", request)
+            if isinstance(schema.get("parameters"), dict):
+                response["operator_schema"] = schema
+            else:
+                response["schema_error"] = schema.get("error") or "Operator schema unavailable."
+        except Exception as exc:
+            response["schema_error"] = str(exc)
+    if card is None and "operator_schema" not in response:
+        return {**response, "error": f"No card found for {resolved_type}"}
     param_semantics = _param_semantics_for_op(
-        str(card.get("op_type") or resolved_type or ""), resolved_family
+        str((card or {}).get("op_type") or resolved_type or ""), resolved_family
     )
     if param_semantics:
         response["param_semantics"] = param_semantics

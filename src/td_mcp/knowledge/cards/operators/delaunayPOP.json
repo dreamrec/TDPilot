@@ -1,0 +1,27 @@
+{
+  "card_type": "operator",
+  "op_type": "delaunayPOP",
+  "family": "POP",
+  "display_name": "Delaunay POP",
+  "docs_url": "https://docs.derivative.ca/Delaunay_POP",
+  "summary": "Triangulates a point cloud in the XY plane. Use the resulting triangle mesh for a surface or a Render Simple TOP preview.",
+  "key_params": [
+    {"name": "flatten", "type": "Toggle", "note": "Set output point heights to zero. Connectivity uses XY in either mode."},
+    {"name": "autopasses", "type": "Toggle", "note": "Measure the passes needed for this input. Automatic termination requires GPU readback."},
+    {"name": "splitpasses", "type": "Int", "note": "Manual budget for inserting points."},
+    {"name": "flippasses", "type": "Int", "note": "Manual budget for correcting triangle edges."}
+  ],
+  "key_concepts": [
+    "Supply distinct, non-collinear XY positions. Input primitive connectivity is discarded.",
+    "Use the Info CHOP split and flip pass counts to choose manual budgets for a representative input.",
+    "Check triangle count downstream. Inspect the render if a visible surface is required."
+  ],
+  "common_gotchas": [
+    "Coincident XY positions can cause a flipping error even when the points have different heights. Consolidate projected duplicates first.",
+    "This operator does not constrain the mesh to a concave outline. An outline mask requires a separate processing step.",
+    "A low split budget can omit points. A low flip budget can leave edges that violate the Delaunay condition."
+  ],
+  "related_snippets": ["POP_snippets"],
+  "build_relevance": "2025.33500+",
+  "last_verified": "2026-12-07"
+}

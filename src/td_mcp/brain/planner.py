@@ -22,6 +22,7 @@ from td_mcp.brain.operator_availability import (
     substitution_explanations_from_evidence,
 )
 from td_mcp.brain.param_semantics import (
+    canonical_op_type,
     load_param_semantics_registry,
     parameter_risk_flags_for_plan,
     validate_patch_plan_parameter_contract,
@@ -1105,7 +1106,7 @@ def _available_op_names(family: str, raw_name: str) -> set[str]:
     name = raw_name.strip()
     if not name:
         return set()
-    names = {name}
+    names = {name, canonical_op_type(name, family_name)}
     if not name.upper().endswith(family_name):
         names.add(f"{name}{family_name}")
     names.update(_LIVE_FAMILY_ALIASES.get((family_name, name.lower()), ()))

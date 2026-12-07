@@ -3851,3 +3851,11 @@ async def test_compiler_path_builds_glsl_top_shader_candidate_graph():
     assert (f"{shell_path}/constant", f"{shell_path}/glsl") in connect_pairs
     assert (f"{shell_path}/glsl", f"{shell_path}/out1") in connect_pairs
     assert (f"{shell_path}/text", f"{shell_path}/glsl") not in connect_pairs
+
+
+@pytest.mark.asyncio
+async def test_registered_uppercase_class_is_available_for_canonical_proposal():
+    from td_mcp.brain.planner import read_available_operator_types
+
+    client = FakeTDClient(scripted={"families": {"families": {"POP": ["DelaunayPOP"]}}})
+    assert {"delaunayPOP", "DelaunayPOP"} <= await read_available_operator_types(client)

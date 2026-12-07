@@ -1,0 +1,159 @@
+{
+  "td_build": "2025.33500",
+  "platform": "macOS",
+  "operators": {
+    "colormixPOP": {
+      "attrclass": {
+        "style": "Menu",
+        "default": "point",
+        "menuNames": [
+          "point",
+          "primitive",
+          "vertex"
+        ]
+      },
+      "comb0oper": {
+        "style": "Menu",
+        "default": "none",
+        "menuNames": [
+          "none",
+          "copya",
+          "brightness",
+          "contrast",
+          "gamma",
+          "lumagamma",
+          "blacklevel",
+          "lumablacklevel",
+          "luminance",
+          "monochrome",
+          "saturation",
+          "hueshift",
+          "rgbtohsv",
+          "hsvtorgb",
+          "rgbmax",
+          "add",
+          "asubb",
+          "mult",
+          "min",
+          "max",
+          "avg",
+          "difference",
+          "hardlight",
+          "hue",
+          "inside",
+          "insideluma",
+          "inversecolor",
+          "lift",
+          "lumadifference",
+          "outside",
+          "over",
+          "overlay",
+          "screen",
+          "under",
+          "vibrance",
+          "matte",
+          "rangefrom",
+          "rangeto",
+          "mix",
+          "clamp"
+        ]
+      },
+      "comb0scopea": {
+        "style": "StrMenu",
+        "default": "",
+        "menuNames": [
+          "Color",
+          "Color.rgb"
+        ]
+      },
+      "comb0scopeb": {
+        "style": "StrMenu",
+        "default": "",
+        "menuNames": [
+          "Color",
+          "Color.rgb"
+        ]
+      },
+      "comb0scopec": {
+        "style": "StrMenu",
+        "default": "",
+        "menuNames": [
+          "Color",
+          "Color.rgb"
+        ]
+      },
+      "comb0result": {
+        "style": "StrMenu",
+        "default": "",
+        "menuNames": [
+          "Color",
+          "Color.rgb",
+          "N",
+          "Tex",
+          "Tex.i01"
+        ]
+      }
+    },
+    "delaunayPOP": {
+      "flatten": {
+        "style": "Toggle",
+        "default": false,
+        "menuNames": []
+      },
+      "autopasses": {
+        "style": "Toggle",
+        "default": true,
+        "menuNames": []
+      },
+      "splitpasses": {
+        "style": "Int",
+        "default": 1,
+        "menuNames": []
+      },
+      "flippasses": {
+        "style": "Int",
+        "default": 0,
+        "menuNames": []
+      }
+    },
+    "spherePOP": {
+      "legacyorient": {
+        "style": "Toggle",
+        "default": false,
+        "menuNames": []
+      }
+    },
+    "audiospectrumCHOP": {
+      "sizefrom": {
+        "style": "Menu",
+        "default": "input",
+        "menuNames": [
+          "input",
+          "specify"
+        ]
+      },
+      "fftsize": {
+        "style": "Menu",
+        "default": "8192",
+        "menuNames": [
+          "64",
+          "128",
+          "256",
+          "512",
+          "1024",
+          "2048",
+          "4096",
+          "8192",
+          "16384"
+        ]
+      }
+    },
+    "clockCHOP": {
+      "calendarweek": {
+        "style": "Str",
+        "default": "calendarweek",
+        "menuNames": []
+      }
+    }
+  }
+}

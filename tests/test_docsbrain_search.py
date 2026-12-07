@@ -412,3 +412,25 @@ def test_get_operator_key_params_names_match_parameters(brain: DocsBrain):
 def test_get_operator_missing_still_returns_none(brain: DocsBrain):
     """Normalization must not regress the missing-op path."""
     assert brain.get_operator("nonexistentOP") is None
+
+
+def test_installed_mirror_retains_reviewed_cards_and_late_parameter_sections(tmp_path):
+    cards = Path(__file__).parents[1] / "src/td_mcp/knowledge/cards"
+    chunks = []
+    for i in range(12):
+        chunk = _make_chunk("Composite TOP", "TOP")
+        chunk.update(chunk_id=f"composite_{i:02}", parameter_names=[f"Label {i}\npar{i}"])
+        chunks.append(chunk)
+    chunk_file = tmp_path / "chunks.jsonl"
+    chunk_file.write_text("\n".join(json.dumps(c) for c in chunks), encoding="utf-8")
+    db = tmp_path / "docs.db"
+    build_index(chunk_file, db)
+    with DocsBrain(db, fallback_cards_dir=cards) as index:
+        card = index.get_operator("compositeTOP")
+        assert "par11" in {p["name"] for p in card["key_params"]}
+        assert card["common_gotchas"]
+        assert index.search("Color Mix POP", family="POP", limit=1)[0]["op_type"] == "colormixPOP"
+        assert not index.search("colormixPOP", card_types=["snippets"])
+        assert not index.search("colormixPOP", family="TOP")
+        assert index.check_compatibility("delaunayPOP", "2025.33230")["status"] == "incompatible"
+        assert index.check_compatibility("delaunayPOP", "2025.33500")["status"] == "compatible"

@@ -279,7 +279,7 @@ _Registry module: `src/td_mcp/registry/tools_knowledge.py`_
 |------|-------------|------------|---------|
 | `td_describe_surface` | Describe the MCP server surface: tool count, resource count, capabilities, version. | _(none)_ | JSON envelope (string). |
 | `td_get_build_compatibility` | Check if an operator type is compatible with a specific build. | `op_type` (string, **required**)<br>`build` (string, opt, default `null`) | JSON envelope (string). |
-| `td_get_operator_doc` | Get full documentation card for an operator type or a specific node. | `op_type` (string, opt, default `null`)<br>`node_path` (string, opt, default `null`) | JSON envelope (string). |
+| `td_get_operator_doc` | Get operator documentation. Set include_schema for parameter names and styles from the connected TD build. | `op_type` (string, opt, default `null`)<br>`node_path` (string, opt, default `null`)<br>`include_schema` (boolean, opt, default `false`) | JSON envelope (string). |
 | `td_get_param_help` | Get help for a specific parameter: live metadata + knowledge card entry + current value. | `node_path` (string, **required**)<br>`param_name` (string, **required**) | JSON envelope (string). |
 | `td_get_popx_operator` | Get full documentation for a POPx operator (e.g. 'Particle SIM', 'Shape Falloff'). | `operator_name` (string, **required**) | JSON envelope (string). |
 | `td_get_release_delta` | Get release notes for a specific build (default: current). | `build` (string, opt, default `null`) | JSON envelope (string). |

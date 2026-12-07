@@ -21,6 +21,46 @@
   ],
   "official_examples": [
     {
+      "example_id": "colormixPOP_official",
+      "display_name": "Color Mix POP OP Snippets",
+      "family": "POP",
+      "operators": [
+        "colormixPOP"
+      ],
+      "topics": [
+        "color attributes",
+        "compositing",
+        "Combine blocks"
+      ],
+      "source_url": "https://docs.derivative.ca/OP_Snippets",
+      "supporting_urls": [
+        "https://derivative.ca/release/202533500/75830"
+      ],
+      "access_path": "Help > Operator Snippets > POP > Color Mix",
+      "summary": "Inspect the input attributes and the operands of each Combine block.",
+      "source_context": "Included in the TouchDesigner 2025.33500 installation."
+    },
+    {
+      "example_id": "delaunayPOP_official",
+      "display_name": "Delaunay POP OP Snippets",
+      "family": "POP",
+      "operators": [
+        "delaunayPOP"
+      ],
+      "topics": [
+        "point cloud",
+        "XY triangulation",
+        "triangle mesh"
+      ],
+      "source_url": "https://docs.derivative.ca/OP_Snippets",
+      "supporting_urls": [
+        "https://derivative.ca/release/202533500/75830"
+      ],
+      "access_path": "Help > Operator Snippets > POP > Delaunay",
+      "summary": "Inspect the projected input points and the resulting triangle topology.",
+      "source_context": "Included in the TouchDesigner 2025.33500 installation."
+    },
+    {
       "example_id": "op_snippets_pop_concepts",
       "display_name": "POP Concepts OP Snippets",
       "family": "POP",

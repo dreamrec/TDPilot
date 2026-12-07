@@ -233,6 +233,10 @@ class CardIndex:
     # Exact lookups
     # ------------------------------------------------------------------
 
+    def operator_cards(self) -> list[dict]:
+        """Structured operator cards, including additions newer than a docs mirror."""
+        return list(self._buckets["operators"].values())
+
     def get_operator(self, op_type: str) -> dict | None:
         """Exact lookup by op_type. Returns None if not found."""
         return self._buckets["operators"].get(op_type)

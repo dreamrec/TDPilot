@@ -1361,6 +1361,12 @@
   "td_get_operator_doc": {
     "description_present": true,
     "properties": {
+      "include_schema": {
+        "any_of_types": [],
+        "default_present": true,
+        "enum": null,
+        "type": "boolean"
+      },
       "node_path": {
         "any_of_types": [
           "null",

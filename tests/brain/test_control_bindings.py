@@ -99,13 +99,14 @@ def test_expression_preflight_rejects_missing_bounds_and_code_injection(expressi
         control_expression_source(expression, "cameraCOMP", "tx")
 
 
-def test_new_semantics_match_recorded_live_parameter_names_and_menus():
+@pytest.mark.parametrize("build", ["33230", "33500"])
+def test_new_semantics_match_recorded_live_parameter_names_and_menus(build):
     import json
     from pathlib import Path
 
     from td_mcp.brain.param_semantics import semantics_by_op_and_param
 
-    sample = json.loads((Path(__file__).parents[1] / "fixtures/td_2025_33230_parameters.json").read_text())
+    sample = json.loads((Path(__file__).parents[1] / f"fixtures/td_2025_{build}_parameters.json").read_text())
     registry = semantics_by_op_and_param()
     for op_type, parameters in sample["operators"].items():
         for name, metadata in parameters.items():

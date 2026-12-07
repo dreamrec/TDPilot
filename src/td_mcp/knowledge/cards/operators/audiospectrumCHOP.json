@@ -13,6 +13,7 @@
     "FFT Size trades frequency accuracy against recency, cook cost, and temporal latency."
   ],
   "key_params": [
+    {"name": "sizefrom", "type": "Menu", "note": "2025.33500+ chooses input-driven or manual FFT size outside Visualization mode."},
     {"name": "mode", "type": "Menu", "note": "Spectrum operation mode"},
     {"name": "visual", "type": "Toggle", "note": "Visualization-oriented output mode"},
     {"name": "timetoraw", "type": "Menu", "note": "Convert time samples to magnitude and phase"},

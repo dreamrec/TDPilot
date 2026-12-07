@@ -151,7 +151,7 @@ sampling. See [the update notes](docs/UPDATE_2_6_2.md) and
 
 ## Packaged Add-ons
 
-- **Reviewed operator atlas** — The core local add-on for translating abstract ideas into real TD operators. Agents can use the 662-card reviewed operator atlas, Official Derivative source URLs, params, concepts, and gotchas to choose smaller, safer operator chains.
+- **Reviewed operator atlas** — The core local add-on for translating abstract ideas into real TD operators. Agents can use the 664-card reviewed operator atlas, Official Derivative source URLs, params, concepts, and gotchas to choose smaller, safer operator chains.
 - **Brain skills and agents** — Codex and Claude Code ship explorer, builder, validator, and recovery workflows. Exact validated patterns use deterministic planning; artistic and multi-domain work uses ground -> author -> propose before transactional execution.
 - **Scoped transaction hook** — The shipped hook runs only after brain/transaction mutations to reinforce final validation. Source-repository release guards check mirror drift, personal paths, and stale artifacts but are not shipped to user projects.
 - **Optional local knowledge packs** — POPX and future specialty packs stay local and user-owned; they extend planning context without adding hosted-service dependencies.
