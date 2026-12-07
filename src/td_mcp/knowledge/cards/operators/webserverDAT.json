@@ -6,6 +6,8 @@
   "docs_url": "https://docs.derivative.ca/Web_Server_DAT",
   "summary": "Runs an HTTP/WebSocket server inside TouchDesigner so web clients can connect, with request, WebSocket, binary data, startup, and shutdown handling delegated to callbacks.",
   "key_params": [
+    {"name": "maxqueued", "type": "Int", "note": "2025.33500+ limits requests waiting for service."},
+    {"name": "maxthreads", "type": "Int", "note": "2025.33500+ limits worker threads."},
     {
       "name": "active",
       "type": "Toggle",

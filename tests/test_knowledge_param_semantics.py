@@ -151,3 +151,20 @@ async def test_get_param_help_omits_param_semantics_when_unknown(monkeypatch):
     result = await registry.td_get_param_help(ctx, node_path="/project1/lfo1", param_name="not_a_param")
 
     assert "param_semantics" not in result
+
+
+@pytest.mark.asyncio
+async def test_live_schema_can_describe_an_operator_without_a_card(monkeypatch):
+    class SchemaClient(_FakeClient):
+        async def request(self, endpoint, body=None):
+            if endpoint == "operator/schema":
+                assert body == {"path": "/project1/custom"}
+                return {"source": "node_parameters", "build": "2025.33500", "parameters": {"Mycolor": "RGB"}}
+            return await super().request(endpoint, body)
+
+    client = SchemaClient("custom", "COMP")
+    monkeypatch.setattr(registry, "_get_client", lambda ctx: client)
+    ctx = _make_ctx(_FakeCardIndex({}), client)
+    result = await registry.td_get_operator_doc(ctx, node_path="/project1/custom", include_schema=True)
+    assert "error" not in result
+    assert result["operator_schema"]["parameters"] == {"Mycolor": "RGB"}

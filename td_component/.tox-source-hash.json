@@ -1,6 +1,6 @@
 {
-  "tox_source_hash": "6dede54de43d8598636436018210e5f335268c8f6626ac19c1785d2e89071b24",
-  "built_at": "2026-11-12T13:47:02.974098+00:00",
+  "tox_source_hash": "fc8cb856c590f8454d630cb65957b54f28f2427f585a04769638c846d296d6ea",
+  "built_at": "2026-12-07T11:52:17.884610+00:00",
   "source_files": [
     "td_component/build_export_mcp_tox.py",
     "td_component/build_tdpilot_tox.py",
@@ -16,6 +16,6 @@
     "td_component/state_cache.py"
   ],
   "tox_artifact_path": "td_component/tdpilot.tox",
-  "tox_artifact_sha256": "e8bf6c1621a2a4608c36a4b64cf2a5920cab27bf3cdf778a3d35f083bd376a8b",
-  "tox_artifact_size_bytes": 66262
+  "tox_artifact_sha256": "56e0ae3e35d0c158e917bb565f3b6c35ccd0ad9f6853e69186ae25212585510c",
+  "tox_artifact_size_bytes": 67270
 }

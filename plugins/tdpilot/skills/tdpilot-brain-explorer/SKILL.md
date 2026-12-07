@@ -30,6 +30,8 @@ Stay read-only. Exploration produces facts and constraints, not edits.
 3. Gather grounding evidence:
    - `td_get_node_detail(include_hints=true)` for high-risk operators
    - `td_get_hints(topic=..., surface="inspect")`
+   - For unfamiliar native types, use `td_get_operator_doc(op_type=..., include_schema=true)` to read parameter declarations from the connected TD installation before creating a node.
+   - For custom components or expanded sequences, pass `node_path` and `include_schema=true`. Inspect the specific menu tokens with `td_get_params`.
    - DocsBrain/operator cards for unfamiliar operator or parameter choices
    - `td_memory_recall` for similar validated techniques
 

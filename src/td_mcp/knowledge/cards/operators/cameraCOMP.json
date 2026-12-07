@@ -6,6 +6,7 @@
   "docs_url": "https://docs.derivative.ca/Camera_COMP",
   "summary": "3D Object COMP that behaves like a real-world camera. A Render TOP renders the scene from this component's point of view, using its transform, projection, clipping, background, fog, light-mask, and render/pick priority settings.",
   "key_params": [
+    {"name": "quadreprojop", "type": "SOP/POP Path", "note": "2025.33500+ accepts SOP or POP geometry for quad reprojection."},
     {
       "name": "xord",
       "type": "Menu",
@@ -179,7 +180,7 @@
     {
       "name": "quadreprojsop",
       "type": "SOP Path",
-      "note": "Quad Reproject SOP for matching projection to a quadrilateral."
+      "note": "On earlier builds, selects the quad reprojection SOP. Inspect quadreprojop on 2025.33500+."
     },
     {
       "name": "quadreprojpts",

@@ -1,0 +1,37 @@
+{
+  "card_type": "release",
+  "build": "2025.33500",
+  "release_date": "2026-12-02",
+  "highlights": [
+    "Color Mix POP composes color attributes. Delaunay POP builds triangle connectivity from points.",
+    "POP.saveByteArray() and scriptPOP.loadByteArray() exchange native .pop data in memory.",
+    "The bundled Python is 3.11.18. Custom operators can declare supported operating systems.",
+    "Official OP Snippets cover both new POPs and timecode workflows."
+  ],
+  "new_ops": [
+    {"type": "colormixPOP", "family": "POP"},
+    {"type": "delaunayPOP", "family": "POP"}
+  ],
+  "changed_ops": [
+    {"type": "cameraCOMP", "change": "Quad reprojection can reference either SOP or POP geometry."},
+    {"type": "pointfileinPOP", "change": "Translation, rotation and uniform scaling account for Gaussian splat attributes."},
+    {"type": "texturemapPOP", "change": "Perspective camera mapping can assign explicit UVs outside the camera clip range."},
+    {"type": "spherePOP", "change": "Texture coordinates now agree with Texture Map POP. Legacy Orientation preserves earlier point placement."},
+    {"type": "timefilterPOP", "change": "Filtering matrix attributes now produces an explicit error."},
+    {"type": "st2110outTOP", "change": "Supports synchronized output on compatible Blackmagic devices."},
+    {"type": "videodeviceoutTOP", "change": "Can carry up to 64 audio channels with supported Blackmagic hardware."},
+    {"type": "audiodeviceinCHOP", "change": "Supports up to 64 Blackmagic audio channels."},
+    {"type": "audiospectrumCHOP", "change": "FFT sizing can follow input or be set manually outside Visualization mode. Inspect hz_per_sample and fft_chunk_size with Info CHOP."},
+    {"type": "clockCHOP", "change": "Adds an ISO calendar-week channel."},
+    {"type": "renderstreaminCHOP", "change": "Supports an optional scene column and higher-precision Python timing members."},
+    {"type": "webserverDAT", "change": "Adds request queue and thread limits, receipt and response-start timestamps, and counters for refused, queued and active work."},
+    {"type": "renderTOP", "change": "Improves dark-value dithering in linear sRGB and fixes a GPU-timing memory leak when rendering is off."}
+  ],
+  "migration_warnings": [
+    "Check point-index-dependent Sphere POP networks after upgrading. Enable Legacy Orientation when previous positions are required.",
+    "The quadReproject palette component expects POP screen geometry. Convert existing SOP screens with SOP to POP.",
+    "Hardware synchronization and channel capacity depend on the device and license. Use live device evidence before routing outputs.",
+    "Touch In and Touch Out TOP transfer sRGB under a working color space. Check colors across the network boundary."
+  ],
+  "docs_url": "https://derivative.ca/release/202533500/75830"
+}

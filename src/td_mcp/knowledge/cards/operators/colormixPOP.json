@@ -1,0 +1,29 @@
+{
+  "card_type": "operator",
+  "op_type": "colormixPOP",
+  "family": "POP",
+  "display_name": "Color Mix POP",
+  "docs_url": "https://docs.derivative.ca/Color_Mix_POP",
+  "summary": "Blends and grades color attributes on geometry. Each Combine block reads attribute components or constants and writes an output attribute for the next operation.",
+  "key_params": [
+    {"name": "attrclass", "type": "Menu", "note": "Select the point, vertex or primitive domain of the color."},
+    {"name": "comb0oper", "type": "Menu", "note": "First color operation. Inspect the live menu for its token."},
+    {"name": "comb0scopea", "type": "StrMenu", "note": "First operand, such as Color.rgb or a vector constant."},
+    {"name": "comb0scopeb", "type": "StrMenu", "note": "Second operand when required by the blend."},
+    {"name": "comb0scopec", "type": "StrMenu", "note": "Third operand for operations such as matte."},
+    {"name": "comb0result", "type": "StrMenu", "note": "Name the destination attribute or select its components."}
+  ],
+  "key_concepts": [
+    "The first input supplies the output topology. Additional inputs supply attributes, with in1_ on attributes from the second input.",
+    "A single-point input can provide a constant color across a mesh.",
+    "Write Color.rgb to keep existing alpha. A render downstream can display the resulting Color attribute."
+  ],
+  "common_gotchas": [
+    "Choose the same attribute class as the upstream color.",
+    "Align element counts or explicitly choose a mismatch policy when combining two varying inputs.",
+    "Combine blocks run in order. Later blocks can consume an attribute created earlier."
+  ],
+  "related_snippets": ["POP_snippets"],
+  "build_relevance": "2025.33500+",
+  "last_verified": "2026-12-07"
+}

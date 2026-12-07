@@ -6,6 +6,7 @@
   "docs_url": "https://docs.derivative.ca/Sphere_POP",
   "summary": "Creates spherical POP geometry as geodesic, grid, tetrahedron, or shared-pole sphere forms. It can emit different connectivity types, partial longitude/latitude ranges, normals, texture coordinates, and dimension metadata.",
   "key_params": [
+    {"name": "legacyorient", "type": "Toggle", "note": "2025.33500+ preserves the earlier point placement and UV orientation when enabled."},
     {"name": "type", "type": "Menu", "note": "Sphere construction mode: geodesic, grid, tetrahedron, or shared poles"},
     {"name": "geodesictype", "type": "Menu", "note": "Connectivity for geodesic mode"},
     {"name": "surftype", "type": "Menu", "note": "Connectivity for grid mode"},

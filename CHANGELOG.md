@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Support TouchDesigner 2025.33500 with Color Mix POP and Delaunay POP authoring cards, measured parameter contracts and migration guidance.
+- Inspect bundled native parameter declarations before creating a node with `td_get_operator_doc(include_schema=true)`. A node path returns the current instance schema, including custom parameters and expanded sequences.
+- Read modern POP attribute names and numeric sample arrays. Preserve class-name aliases when checking operator availability.
+- Preserve reviewed build constraints and parameter guidance alongside the optional DocsBrain mirror, including parameter sections beyond the first ten chunks.
+
 ## 2.6.2 — 2026-11-12
 
 - Keep the large HTTP router in a cached DAT module behind a small dispatcher, avoiding repeated router compilation on TouchDesigner's realtime thread. Authentication, request policy and native rollback still run through the same router.

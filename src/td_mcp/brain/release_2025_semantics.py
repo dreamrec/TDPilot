@@ -1,4 +1,4 @@
-"""Parameter names and menus sampled from TouchDesigner 2025.33230.
+"""Parameter names and menus sampled from TouchDesigner builds 2025.33230 and 2025.33500.
 
 Nuitrack node construction on macOS does not qualify sensor operation;
 the Windows hardware/license requirement is recorded in its operator cards.
@@ -59,6 +59,94 @@ def release_parameter_semantics() -> list[ParamSemantics]:
                 "image": ("enum", ["depth", "color", "playerindex", "pointcloud"]),
                 "rawresolution": ("bool", None),
                 "restart": ("pulse", None),
+            },
+        ),
+        (
+            "colormixPOP",
+            "Color_Mix_POP",
+            {
+                "attrclass": ("enum", ["point", "primitive", "vertex"]),
+                "comb0oper": (
+                    "enum",
+                    [
+                        "none",
+                        "copya",
+                        "brightness",
+                        "contrast",
+                        "gamma",
+                        "lumagamma",
+                        "blacklevel",
+                        "lumablacklevel",
+                        "luminance",
+                        "monochrome",
+                        "saturation",
+                        "hueshift",
+                        "rgbtohsv",
+                        "hsvtorgb",
+                        "rgbmax",
+                        "add",
+                        "asubb",
+                        "mult",
+                        "min",
+                        "max",
+                        "avg",
+                        "difference",
+                        "hardlight",
+                        "hue",
+                        "inside",
+                        "insideluma",
+                        "inversecolor",
+                        "lift",
+                        "lumadifference",
+                        "outside",
+                        "over",
+                        "overlay",
+                        "screen",
+                        "under",
+                        "vibrance",
+                        "matte",
+                        "rangefrom",
+                        "rangeto",
+                        "mix",
+                        "clamp",
+                    ],
+                ),
+                "comb0scopea": ("string", None),
+                "comb0scopeb": ("string", None),
+                "comb0scopec": ("string", None),
+                "comb0result": ("string", None),
+            },
+        ),
+        (
+            "delaunayPOP",
+            "Delaunay_POP",
+            {
+                "flatten": ("bool", None),
+                "autopasses": ("bool", None),
+                "splitpasses": ("int", None),
+                "flippasses": ("int", None),
+            },
+        ),
+        (
+            "spherePOP",
+            "Sphere_POP",
+            {
+                "legacyorient": ("bool", None),
+            },
+        ),
+        (
+            "audiospectrumCHOP",
+            "Audio_Spectrum_CHOP",
+            {
+                "sizefrom": ("enum", ["input", "specify"]),
+                "fftsize": ("enum", ["64", "128", "256", "512", "1024", "2048", "4096", "8192", "16384"]),
+            },
+        ),
+        (
+            "clockCHOP",
+            "Clock_CHOP",
+            {
+                "calendarweek": ("string", None),
             },
         ),
     ):

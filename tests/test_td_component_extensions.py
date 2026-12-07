@@ -586,3 +586,38 @@ def test_request_traffic_refreshes_panel_without_timeline_and_is_throttled(monke
     clock[0] += 1.1
     module._record_request_safe("/api/info", {"statusCode": 200}, module.time.time())
     assert len(rendered) == 2
+
+
+def test_pop_inspect_reads_typed_descriptors_and_bounded_iterators():
+    module = _load_callbacks_module()
+    pop = _FakePOP()
+    pop.pointAttributes = ["Color: 4 AttribDataType.FLOAT32"]
+    pop.points = lambda *args, **kwargs: iter([(1, 0.25, 0.125, 1)] * 200)
+    module.op = lambda path: pop
+    result = module.handle_pop_inspect({"path": pop.path, "count": 200, "point_attributes": ["Color"]})
+    assert result["attributes"]["point"][0]["type"] == "AttribDataType.FLOAT32"
+    values = result["samples"]["points"]["Color"]["values"]
+    assert values[0] == [1, 0.25, 0.125, 1]
+    assert len(values) == 129 and values[-1] == {"__truncated__": True}
+
+
+def test_schema_reads_registered_type_declarations_without_executing_them(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    module = _load_callbacks_module()
+    td = SimpleNamespace(POP=object, delaunayPOP=type("delaunayPOP", (object,), {}))
+    monkeypatch.setitem(_sys.modules, "td", td)
+    module.app = SimpleNamespace(binFolder=str(tmp_path), build="2025.33500")
+    module.os = SimpleNamespace(__file__=str(tmp_path / "os.py"))
+    stub = tmp_path / "site-packages/tdi/ops/pops/delaunayPOP.py"
+    stub.parent.mkdir(parents=True)
+    stub.write_text(
+        "raise RuntimeError('documentation is data')\n"
+        "class delaunayPOP(POP):\n"
+        "    class Groups(_ParGroupCollection):\n        group: ParGroup\n"
+        "    class Pars(_ParCollection):\n        flatten: ParToggle\n"
+    )
+    schema = module.handle_operator_schema({"op_type": "delaunayPOP"})
+    assert schema["source"] == "installed_tdi" and schema["parameters"] == {"flatten": "Toggle"}
+    assert "error" in module.handle_operator_schema({"op_type": "missingPOP"})
+    assert "error" in module.handle_operator_schema({"op_type": "../delaunayPOP"})
